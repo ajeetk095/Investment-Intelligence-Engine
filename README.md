@@ -24,16 +24,17 @@ See `docs/DEPLOYMENT_GUIDE.md` — GitHub upload + Streamlit Community Cloud, ~1
 
 ## Repository map
 ```
-app.py                    Home page (dashboard, developer profile, hiring links)
-pages/                    6 feature pages (market, quant, forecasts, insights, risk, methodology)
-src/                      data_collection, data_processing, models, simulation, kelly,
-                          black-litterman views, forecasting, risk_analysis, recommendations,
-                          feature_engineering, visualization
+app.py                    Router + global shell (header, grouped navigation-only sidebar, footer)
+views/                    9 pages; each follows: page header -> Data & settings -> run/content -> results
+ui/                       design system: nav registry, theme tokens, layout shell, components, charts, data panel
+services/                 data_sources (Yahoo/FRED), market (cached loaders), analytics (cached shared analysis), contact (SMTP)
+core/                     pure-Python engine, no Streamlit: models, simulation, kelly, sandbox, forecasting, risk,
+                          recommendations, processing, analyst_views
 config/settings.py        Single source of truth (tickers, windows, params, secrets access)
-tests/                    27 tests incl. headless AppTest page smoke tests + security tests
-docs/                     PROJECT_ANALYSIS, MODEL_METHODOLOGY, TEST_REPORT, SECURITY_AUDIT,
-                          USER_GUIDE, DEPLOYMENT_GUIDE
+tests/                    offline suite (synthetic-price fixture) incl. AppTest page tests, regression + security tests
+docs/                     PROJECT_ANALYSIS, MODEL_METHODOLOGY, TEST_REPORT, SECURITY_AUDIT, USER_GUIDE, DEPLOYMENT_GUIDE
 ```
+Dev setup: `pip install -r requirements-dev.txt && ruff check . && pytest -q`. Add a page: create `views/<name>.py` and one entry in `ui/nav.py`.
 
 ## Data sources & disclaimer
 Yahoo Finance (end-of-day, delayed, unofficial) and FRED (Federal Reserve Bank of St. Louis).

@@ -22,6 +22,14 @@ def _mvo_weights(train_returns: pd.DataFrame, rf: float) -> np.ndarray | None:
     return res.x if res.success else None
 
 
+def period_return(test_returns: pd.DataFrame, weights: np.ndarray) -> float:
+    """Compounded return of a constant-weight portfolio over the test window: prod(1 + w.r_t) - 1.
+
+    Used for BOTH strategies so the comparison is like-for-like.
+    """
+    return float(np.prod(1.0 + test_returns.values @ weights) - 1.0)
+
+
 def run_simulation(returns_all: pd.DataFrame, train_mask: pd.Series, test_mask: pd.Series,
                    n_sims: int = 5000, k: int = 5, rf: float = 0.04,
                    seed: int = 42, progress_every: int | None = None,
@@ -37,10 +45,9 @@ def run_simulation(returns_all: pd.DataFrame, train_mask: pd.Series, test_mask: 
         w = _mvo_weights(train_r[pick], rf)
         if w is None:
             continue
-        mu_t = train_r[pick].mean().values * TRADING_DAYS
         cov_t = train_r[pick].cov().values * TRADING_DAYS
-        mvo_ret = float(np.exp((test_r[pick].values @ w).sum()) - 1)   # 1y geometric
-        eq_ret = float(np.exp(test_r[pick].mean().sum()) - 1)          # 1/N, equal 0.2
+        mvo_ret = period_return(test_r[pick], w)
+        eq_ret = period_return(test_r[pick], np.repeat(1.0 / k, k))    # 1/N with the SAME formula as MVO
         mvo_vol = float(np.sqrt(w @ cov_t @ w))
         rows.append({"sim": i, "assets": ",".join(pick), "MVO_Return": mvo_ret,
                      "1N_Return": eq_ret, "MVO_Vol": mvo_vol})

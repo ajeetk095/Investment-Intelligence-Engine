@@ -25,6 +25,11 @@ def max_drawdown(cumulative: pd.Series) -> float:
     return float((wealth / peak - 1).min())
 
 
+def max_drawdown_from_returns(daily: pd.Series) -> float:
+    """Max drawdown of a DAILY return series (compounds it first). Prefer this on raw returns."""
+    return max_drawdown((1 + daily.dropna()).cumprod() - 1)
+
+
 def portfolio_return_series(weights, returns: pd.DataFrame) -> pd.Series:
     w = pd.Series(weights).reindex(returns.columns).fillna(0.0)
     return returns @ w

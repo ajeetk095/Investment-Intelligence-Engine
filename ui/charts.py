@@ -1,10 +1,9 @@
 """Plotly chart builders (dark/light theme handled by Streamlit templates)."""
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
-import plotly.graph_objects as go
 import plotly.express as px
+import plotly.graph_objects as go
 
 TEMPLATE = "plotly_dark"
 
@@ -59,6 +58,18 @@ def histogram_compare(series_map: dict[str, pd.Series], title: str) -> go.Figure
         fig.add_histogram(x=s, name=name, opacity=0.6, nbinsx=60, histnorm="probability density")
     fig.update_layout(barmode="overlay", template=TEMPLATE, title=title,
                       xaxis_title="Return", yaxis_title="Density", height=440)
+    return fig
+
+
+def sandbox_fan(res: dict) -> go.Figure:
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=res["days"], y=res["p90"], mode="lines", line=dict(width=0), showlegend=False))
+    fig.add_trace(go.Scatter(x=res["days"], y=res["p10"], mode="lines", line=dict(width=0), fill="tonexty",
+                             fillcolor="rgba(56,189,248,.18)", name="Middle 80% of paths"))
+    fig.add_trace(go.Scatter(x=res["days"], y=res["median"], mode="lines", line=dict(color="#67e8f9", width=3), name="Median path"))
+    fig.add_hline(y=100, line_dash="dash", line_color="#94a3b8")
+    fig.update_layout(template=TEMPLATE, height=390, margin=dict(l=12, r=12, t=30, b=12),
+                      xaxis_title="Trading days", yaxis_title="Value of 100 units")
     return fig
 
 

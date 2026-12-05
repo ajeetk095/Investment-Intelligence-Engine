@@ -8,9 +8,7 @@ from datetime import datetime, timezone
 import pandas as pd
 import requests
 
-import sys, os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import FRED_SERIES, get_fred_api_key
+from config.settings import get_fred_api_key
 
 
 def fetch_prices(tickers, start: str, end: str, retries: int = 3) -> pd.DataFrame:

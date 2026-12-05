@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.simulation import run_simulation, summarize
-from src.kelly import kelly_weights
+from core.kelly import kelly_weights
+from core.simulation import run_simulation, summarize
 
 
 @pytest.fixture

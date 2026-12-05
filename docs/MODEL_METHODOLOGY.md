@@ -22,7 +22,12 @@
 
 ## Signal rule book (BUY/HOLD/SELL)
 `score = 0.5·z(historical Sharpe) + 0.3·z(BL posterior return) + 0.2·z(momentum)`; BUY ≥ +0.5, SELL ≤ −0.5, else HOLD.
-Thresholds fixed in `src/recommendations.py`; no discretionary overrides. Signals are research outputs, not advice.
+Thresholds fixed in `core/recommendations.py`; no discretionary overrides. Signals are research outputs, not advice.
 
 ## Data lineage
 Yahoo Finance (delayed, unofficial) for prices; FRED DGS10 for the risk-free rate (falls back to the report's 4% if FRED is unreachable). Every page shows the last successful update. Historical observations, model estimates, forecasts and hypothetical scenarios are labelled as such wherever they appear.
+
+## Note on the MVO vs 1/N study (v2.0)
+Both strategies' test-window returns are now computed with one function, `core.simulation.period_return` (compounded constant-weight
+return, prod(1 + w·r_t) − 1). The earlier code computed the 1/N leg as exp(Σ mean daily returns) − 1, which understates the equal-weight
+return by roughly a factor of 250/k and biased the comparison toward MVO. Any win-rate or p-value quoted from the earlier code should be re-run.

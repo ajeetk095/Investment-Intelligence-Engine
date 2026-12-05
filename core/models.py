@@ -6,8 +6,6 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
-from config.settings import TRADING_DAYS
-
 
 def portfolio_performance(w: np.ndarray, mu: np.ndarray, cov: np.ndarray,
                           rf: float = 0.04) -> dict:
@@ -87,7 +85,7 @@ def views_matrices(tickers: list[str], views: list[dict],
     n, k = len(tickers), len(views)
     idx = {t: i for i, t in enumerate(tickers)}
     Sigma = np.asarray(cov, dtype=float)
-    P = np.zeros((k, n)); Q = np.zeros(k); Omega = np.zeros((k, k)); desc = []
+    P, Q, Omega, desc = np.zeros((k, n)), np.zeros(k), np.zeros((k, k)), []
     for j, v in enumerate(views):
         if "asset" in v:  # absolute view
             P[j, idx[v["asset"]]] = 1.0

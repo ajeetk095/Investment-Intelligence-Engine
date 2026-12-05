@@ -1,5 +1,4 @@
 """Security-oriented tests: no secrets in tree, safe config, input handling."""
-import os
 import pathlib
 import re
 
@@ -13,7 +12,7 @@ SECRET_PATTERNS = [
 ]
 
 
-SCAN_DIRS = ["src", "pages", "config", "app.py"]
+SCAN_DIRS = ["core", "services", "ui", "views", "config", "app.py"]
 
 
 def _py_targets():

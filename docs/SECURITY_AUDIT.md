@@ -1,6 +1,6 @@
 # Security Audit Report
 
-*Scope: all Python in `app.py`, `pages/`, `src/`, `config/`, `tests/`, plus dependency and deployment configuration. Tooling: `bandit` (static), `pip-audit` (CVE database), custom secret-pattern tests. Executed 2026-11-20.*
+*Scope: all Python in `app.py`, `views/`, `ui/`, `services/`, `core/`, `config/`, `tests/`, plus dependency and deployment configuration. Tooling: `bandit` (static), `pip-audit` (CVE database), custom secret-pattern tests. Executed 2026-11-20.*
 
 ## Findings and remediation
 | # | Check | Finding | Severity | Action |

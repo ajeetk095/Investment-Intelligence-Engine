@@ -3,8 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.models import (portfolio_performance, max_sharpe_portfolio,
-                        efficient_frontier, black_litterman, views_matrices)
+from core.models import black_litterman, efficient_frontier, max_sharpe_portfolio, portfolio_performance, views_matrices
 
 
 @pytest.fixture

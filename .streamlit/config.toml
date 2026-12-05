@@ -8,4 +8,7 @@ font = "sans serif"
 
 [server]
 enableXsrfProtection = true
-maxUploadSize = 50
+maxUploadSize = 5
+
+[browser]
+gatherUsageStats = false

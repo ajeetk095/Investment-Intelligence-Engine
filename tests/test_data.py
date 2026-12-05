@@ -1,9 +1,10 @@
 """Data-layer tests with mocks (network failures must degrade, never fabricate)."""
-import pandas as pd
-import pytest
 from unittest import mock
 
-from src import data_collection as dc
+import pandas as pd
+import pytest
+
+from services import data_sources as dc
 
 
 def _fake_download(rows=100):
@@ -38,5 +39,5 @@ def test_fred_graceful_none_on_error():
 
 
 def test_live_risk_free_rate_none_when_fred_down():
-    with mock.patch("src.data_collection.get_fred_series", return_value=None):
+    with mock.patch("services.data_sources.get_fred_series", return_value=None):
         assert dc.live_risk_free_rate() == (None, None)
