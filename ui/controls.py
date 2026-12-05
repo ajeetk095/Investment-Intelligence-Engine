@@ -14,7 +14,7 @@ from services import market
 
 VIEW_LIVE = "Live market data · last 3 years"
 VIEW_STUDY = "Original GWP2 study window"
-_RESET_KEYS = ("data_view", "rf")
+_RESET_KEYS = ("data_view", "rf", "rf_user", "sb_result", "mvo_result", "k_result")
 
 
 def window_for(view: str) -> tuple[str, str]:
@@ -26,6 +26,8 @@ def window_for(view: str) -> tuple[str, str]:
 
 def _remember(widget_key: str, shared_key: str) -> None:
     st.session_state[shared_key] = st.session_state[widget_key]
+    if shared_key == "rf":
+        st.session_state["rf_user"] = True  # the user's value now wins over the live default
 
 
 def _default_rf(view: str, rf_mode: str) -> tuple[float, str]:
@@ -37,8 +39,8 @@ def _default_rf(view: str, rf_mode: str) -> tuple[float, str]:
     return RISK_FREE_RATE_DEFAULT, "Default is the original study's 4% assumption (FRED unavailable or study window selected)."
 
 
-def data_panel(page_key: str, *, rf: str | None = "manual", extra_label: str = "Page settings"):
-    """Render the filter section. rf: None (no input) | 'manual' (4% default) | 'live' (FRED default).
+def data_panel(page_key: str, *, rf: str | None = "live", extra_label: str = "Page settings"):
+    """Render the filter section. rf: None (no input) | 'live' (FRED default, falls back to 4%) | 'manual' (4% default).
 
     Returns (cfg, extra): cfg has mode/start/end/rf; `extra` is a container inside the panel for page-specific controls.
     """
@@ -56,7 +58,8 @@ def data_panel(page_key: str, *, rf: str | None = "manual", extra_label: str = "
         rf_val = None
         if rf:
             default, note = _default_rf(mode, rf)
-            st.session_state.setdefault("rf", default)
+            if not st.session_state.get("rf_user"):  # follow the live default until the user types their own value
+                st.session_state["rf"] = default
             rkey = f"{page_key}_rf"
             st.session_state[rkey] = min(0.15, max(0.0, float(st.session_state["rf"])))
             rf_val = st.number_input("Risk-free rate (annual)", 0.0, 0.15, step=0.005, format="%.3f", key=rkey,

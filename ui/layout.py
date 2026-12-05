@@ -4,6 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 from config.settings import DATA_NOTICE
+from services import market
 from ui import nav
 from ui.theme import apply_theme
 
@@ -27,7 +28,7 @@ def app_header() -> None:
                      unsafe_allow_html=True)
     with c_menu.popover("☰ Menu", use_container_width=True):
         if st.button("↻ Refresh data", key="hdr_refresh", help="Clear cached prices and reload from the providers."):
-            st.cache_data.clear()
+            market.refresh()
             st.rerun()
         st.page_link(nav_page("methodology"), label="Research methodology", icon="📚")
         st.page_link(nav_page("about"), label="About & contact", icon="👤")

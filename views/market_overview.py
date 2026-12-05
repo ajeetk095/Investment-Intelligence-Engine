@@ -15,7 +15,7 @@ try:
 except Exception as exc:
     C.data_unavailable(exc)
 
-C.freshness(prices)
+C.freshness(prices, refresh_key="market")
 st.subheader("Descriptive statistics")
 stats = dp.annualized_stats(returns, cfg["rf"])
 st.dataframe(stats.style.format({"Ann. Return": "{:.2%}", "Ann. Volatility": "{:.2%}", "Sharpe Ratio": "{:.3f}",

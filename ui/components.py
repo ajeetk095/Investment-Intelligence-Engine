@@ -25,9 +25,21 @@ def data_unavailable(exc: Exception) -> None:
     st.stop()
 
 
-def freshness(prices: pd.DataFrame, source: str = "Yahoo Finance (delayed, unofficial)") -> None:
+def freshness(prices: pd.DataFrame, source: str = "Yahoo Finance (delayed, unofficial)", refresh_key: str | None = None) -> None:
+    from services import market
+
     last = pd.Timestamp(prices.index.max())
-    st.success(f"🕒 Latest price row **{last:%d %b %Y}** · {len(prices):,} trading days · {source}")
+    fetched = market.fetched_at(prices)
+    msg = (f"🕒 Latest price row **{last:%d %b %Y}** · {len(prices):,} trading days · {source}"
+           + (f" · downloaded {fetched} (cached up to 15 min)" if fetched else ""))
+    if refresh_key:
+        c1, c2 = st.columns([6, 1], vertical_alignment="center")
+        c1.success(msg)
+        if c2.button("↻ Refresh", key=f"{refresh_key}_refresh", help="Re-download prices now."):
+            market.refresh()
+            st.rerun()
+    else:
+        st.success(msg)
 
 
 def notice(text: str) -> None:

@@ -12,7 +12,7 @@ import streamlit as st
 def fake_market(monkeypatch):
     from services import data_sources as ds
 
-    def fake_fetch(tickers, start, end, retries=3):
+    def fake_fetch(tickers, start, end, retries=3, **kwargs):
         idx = pd.bdate_range(start, min(pd.Timestamp(end), pd.Timestamp.today().normalize()))
         cols = {}
         for t in tickers:

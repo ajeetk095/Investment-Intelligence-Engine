@@ -11,31 +11,61 @@ import requests
 from config.settings import get_fred_api_key
 
 
-def fetch_prices(tickers, start: str, end: str, retries: int = 3) -> pd.DataFrame:
-    """Download adjusted close prices from Yahoo Finance. Raises on total failure."""
+class DataError(RuntimeError):
+    """Raised when market data cannot be retrieved or is too incomplete to use."""
+
+
+def _extract_close(raw: pd.DataFrame, tickers: list[str]) -> pd.DataFrame:
+    """Close prices as a DataFrame with one column per requested ticker (handles yfinance's shapes)."""
+    if isinstance(raw.columns, pd.MultiIndex):
+        close = raw["Close"]
+    else:  # single-ticker download without a column level
+        close = raw[["Close"]].rename(columns={"Close": tickers[0]})
+    if isinstance(close, pd.Series):
+        close = close.to_frame(tickers[0])
+    return close
+
+
+def fetch_prices(tickers, start: str, end: str, retries: int = 3, *, allow_missing: bool = False,
+                 min_coverage: float = 0.9, ffill_limit: int = 3) -> pd.DataFrame:
+    """Download adjusted close prices from Yahoo Finance.
+
+    * Tickers that came back empty, or cover less than `min_coverage` of the window, are never silently kept:
+      with allow_missing=False the call fails and names them; with allow_missing=True they are dropped and listed
+      in ``prices.attrs["missing"]``.
+    * Gaps of up to `ffill_limit` days (holidays, a partial last bar) are forward-filled so one lagging ticker does not
+      discard the newest day for everyone.
+    Raises DataError on total failure. Never fabricates data.
+    """
     import yfinance as yf
 
+    tickers = [tickers] if isinstance(tickers, str) else list(tickers)
     last_err = None
     for attempt in range(retries):
         try:
-            raw = yf.download(tickers, start=start, end=end, progress=False,
-                              auto_adjust=True, threads=True)
-            if raw.empty:
+            raw = yf.download(tickers, start=start, end=end, progress=False, auto_adjust=True, threads=True)
+            if raw is None or raw.empty:
                 raise ValueError("empty dataframe returned by Yahoo Finance")
-            close = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]]
-            if isinstance(close, pd.Series):
-                close = close.to_frame(tickers[0] if isinstance(tickers, str) else tickers[0])
-            prices = close.dropna(how="all")
-            if len(prices) < 30:
-                raise ValueError(f"only {len(prices)} rows retrieved")
+            close = _extract_close(raw, tickers).dropna(how="all")
+            close = close.reindex(columns=[t for t in tickers if t in close.columns])
+            coverage = close.notna().mean() if len(close) else pd.Series(dtype=float)
+            missing = [t for t in tickers if t not in close.columns or coverage.get(t, 0) < min_coverage]
+            if missing and not allow_missing:
+                raise ValueError(f"no usable data for: {', '.join(missing)}")
+            prices = close.drop(columns=[t for t in missing if t in close.columns]).ffill(limit=ffill_limit).dropna(how="all")
+            if prices.shape[1] == 0 or len(prices) < 30:
+                raise ValueError(f"only {len(prices)} rows / {prices.shape[1]} usable tickers retrieved")
+            prices.attrs["missing"] = missing
             return prices
         except Exception as err:  # noqa: BLE001 - retry any network/parse failure
             last_err = err
-            time.sleep(1.5 * (attempt + 1))
-    raise RuntimeError(f"Yahoo Finance download failed after {retries} attempts: {last_err}")
+            if attempt < retries - 1:
+                time.sleep(1.0 * (attempt + 1))
+    raise DataError(f"Yahoo Finance download failed after {retries} attempts: {last_err}")
 
 
 def compute_returns(prices: pd.DataFrame) -> pd.DataFrame:
+    """Daily simple returns on dates where every remaining ticker has a price."""
     return prices.pct_change().dropna(how="all").dropna(axis=0, how="any")
 
 
