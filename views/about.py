@@ -7,7 +7,7 @@ from services import contact
 from ui import layout as L
 
 L.page_header("about", "Quantitative finance & AI professional: building tools that bridge code and capital.")
-PHOTO_FILE = Path(__file__).resolve().parents[1] / "assets" / "profile.jpg"  # optional local photo
+PHOTO_FILE = Path(__file__).resolve().parents[1] / "assets" / "ajeet_img.png"
 
 i1, i2 = st.columns([1, 3], gap="large")
 with i1:
